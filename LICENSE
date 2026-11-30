@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-This MIT licence covers the code: scripts, the starter kit (starter-kit/), tests,
-the eval harness and CI. The written documentation and images are under CC BY 4.0;
-see LICENSE-docs. Quotations from third-party talks, posts, docs and papers remain
-their authors' copyright and are not covered by either licence.
