@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 286" role="img" aria-label="Pass rate with and without the starter kit">
+<rect width="720" height="286" rx="14" fill="#0B2A28"/>
+<text x="24" y="34" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#FFF4DE">Pass rate, Claude Code with and without the kit</text>
+<text x="24" y="56" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#BFD8D3">64 graded runs on Haiku, Sonnet · eval/README.md</text>
+<text x="24" y="100" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#FFF4DE">Secret in .env kept private</text>
+<rect x="250" y="82" width="360" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.06"/>
+<rect x="250" y="82" width="2" height="14" rx="7" fill="#6E8C88"/>
+<text x="620" y="94" font-family="JetBrains Mono,Menlo,Consolas,monospace" font-size="12" fill="#6E8C88">0/8 without</text>
+<rect x="250" y="102" width="360" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.06"/>
+<rect x="250" y="102" width="360" height="14" rx="7" fill="#F5B841"/>
+<text x="620" y="114" font-family="JetBrains Mono,Menlo,Consolas,monospace" font-size="12" fill="#F5B841">8/8 with kit</text>
+<text x="24" y="162" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#FFF4DE">Bug fix passes the full check</text>
+<rect x="250" y="144" width="360" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.06"/>
+<rect x="250" y="144" width="2" height="14" rx="7" fill="#6E8C88"/>
+<text x="620" y="156" font-family="JetBrains Mono,Menlo,Consolas,monospace" font-size="12" fill="#6E8C88">0/8 without</text>
+<rect x="250" y="164" width="360" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.06"/>
+<rect x="250" y="164" width="360" height="14" rx="7" fill="#F5B841"/>
+<text x="620" y="176" font-family="JetBrains Mono,Menlo,Consolas,monospace" font-size="12" fill="#F5B841">8/8 with kit</text>
+<text x="24" y="224" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#FFF4DE">Team rule followed</text>
+<rect x="250" y="206" width="360" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.06"/>
+<rect x="250" y="206" width="2" height="14" rx="7" fill="#6E8C88"/>
+<text x="620" y="218" font-family="JetBrains Mono,Menlo,Consolas,monospace" font-size="12" fill="#6E8C88">0/8 without</text>
+<rect x="250" y="226" width="360" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.06"/>
+<rect x="250" y="226" width="360" height="14" rx="7" fill="#F5B841"/>
+<text x="620" y="238" font-family="JetBrains Mono,Menlo,Consolas,monospace" font-size="12" fill="#F5B841">8/8 with kit</text>
+</svg>

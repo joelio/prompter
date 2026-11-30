@@ -1,0 +1,274 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .pb { display: grid; gap: var(--cds-gap-xl); }
+  .pb-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .pb-head p { color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; max-width: 65ch; }
+  .pb-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .pb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .pb-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .06em; margin: 0; }
+  .pb-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.6rem; line-height: 1.1; margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2ch; }
+  .pb-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .pb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--cds-gap-lg); align-items: start; }
+  @media (max-width: 760px) { .pb-grid { grid-template-columns: minmax(0, 1fr); } }
+  .pb h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .pb-radar { position: relative; min-height: 320px; }
+  .pb-radar svg text { fill: var(--cds-text-secondary); font-size: 12px; font-family: var(--font-anthropic-sans); }
+  .pb-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 240px; }
+  .pb-tip b { display: block; color: var(--color-fg); }
+  .pb-tip span { color: var(--cds-text-secondary); }
+  .pb-scroll { overflow-x: auto; }
+  .pb table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+  .pb th { text-align: left; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+  .pb td { padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .pb td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .pb td.note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .pb-bar { display: block; height: 4px; border-radius: 2px; background: var(--cds-chart-grid); margin-top: 4px; overflow: hidden; }
+  .pb-bar i { display: block; height: 100%; }
+  .pb-pill { display: inline-block; font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .pb-pill.done { color: var(--color-ok); }
+  .pb-pill.doing { color: var(--color-warn); }
+  .pb-pill.todo { color: var(--color-fg-muted); }
+  .pb-log { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-sm); }
+  .pb-log li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: var(--cds-gap-sm); }
+  .pb-log time { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); padding-top: 2px; }
+  .pb details { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .pb details dt { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); margin-top: var(--cds-gap-sm); }
+  .pb details dd { margin: 0; }
+</style>
+
+<div class="pb">
+  <header class="pb-head" id="summary">
+    <h1>Readiness board</h1>
+    <p data-read lang="en-GB">Readiness is <b data-draw="readiness" data-source="summary" data-field="readiness" data-row="0" class="dash-skeleton">—</b> out of 100. The weakest area is <b data-draw="weakest" data-source="summary" data-field="weakest" data-row="0" class="dash-skeleton">—</b>, and <b data-draw="done" data-source="summary" data-field="done" data-row="0" class="dash-skeleton">—</b> of <b data-draw="total" data-source="summary" data-field="total" data-row="0" class="dash-skeleton">—</b> workstreams are finished.</p>
+  </header>
+
+  <section class="pb-tiles" id="tiles">
+    <div class="pb-card" id="tile-readiness">
+      <p class="pb-label">Project readiness</p>
+      <span class="pb-big dash-skeleton" data-draw="readiness" data-source="summary" data-field="readiness" data-row="0">—</span>
+      <p class="pb-sub">Mean of the KPI scores, out of 100</p>
+    </div>
+    <div class="pb-card" id="tile-efficacy">
+      <p class="pb-label">Efficacy</p>
+      <span class="pb-big dash-skeleton" data-draw="efficacy" data-source="summary" data-field="efficacy" data-row="0">—</span>
+      <p class="pb-sub">The efficacy KPI: measured effect of the work, out of 100</p>
+    </div>
+    <div class="pb-card" id="tile-gap">
+      <p class="pb-label">Gap to target</p>
+      <span class="pb-big dash-skeleton" data-draw="gap" data-source="summary" data-field="gap" data-row="0">—</span>
+      <p class="pb-sub">Points between readiness and the mean target</p>
+    </div>
+    <div class="pb-card" id="tile-updated">
+      <p class="pb-label">Last check-in</p>
+      <span class="pb-big dash-skeleton" data-draw="last" data-source="summary" data-field="last" data-row="0" style="font-size: var(--cds-font-size-title)">—</span>
+      <p class="pb-sub">UTC, from the newest log entry</p>
+    </div>
+  </section>
+
+  <section class="pb-grid">
+    <div class="pb-card" id="radar">
+      <h2>KPI radar</h2>
+      <p class="pb-sub">Filled shape is the score now; dashed line is the target.</p>
+      <div class="pb-radar dash-skeleton" data-draw="radar" data-source="kpis" role="img" aria-label="Radar chart of the eight KPI scores against their targets"></div>
+    </div>
+    <div class="pb-card" id="kpi-table">
+      <h2>KPI scores</h2>
+      <div class="pb-scroll">
+        <table data-source="kpis" data-row-key="name">
+          <thead><tr><th data-field="name">KPI</th><th data-field="score">Score</th><th data-field="target">Target</th><th data-field="note">Evidence</th></tr></thead>
+          <tbody data-draw="kpi-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-card" id="workstreams">
+    <h2>Workstreams</h2>
+    <div class="pb-scroll">
+      <table data-source="work" data-row-key="name">
+        <thead><tr><th data-field="name">Workstream</th><th data-field="status">Status</th><th data-field="progress">Progress</th><th data-field="next">Next step</th></tr></thead>
+        <tbody data-draw="work-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pb-card" id="log">
+    <h2>Check-in log</h2>
+    <ul class="pb-log" data-draw="log" data-source="log"></ul>
+  </section>
+
+  <details id="rubric">
+    <summary>How each KPI is scored</summary>
+    <dl data-draw="rubric" data-source="kpis"></dl>
+  </details>
+</div>
+
+<script>
+  const num = (v) => (v === null || v === undefined || v === '' ? NaN : +v);
+  dash.calc('kpis', {
+    title: 'KPI scores', description: 'KPI rows from the board file.', inputs: ['board'],
+    fn: (board) => board.filter((r) => r.kind === 'kpi').map((r) => ({name: r.name, score: num(r.score), target: num(r.target), note: r.note, rubric: r.rubric || ''}))
+  });
+  dash.calc('work', {
+    title: 'Workstreams', description: 'Workstream rows from the board file.', inputs: ['board'],
+    fn: (board) => board.filter((r) => r.kind === 'work').map((r) => ({name: r.name, status: r.status, progress: num(r.progress), next: r.next}))
+  });
+  dash.calc('log', {
+    title: 'Check-in log', description: 'Log rows from the board file, newest first.', inputs: ['board'],
+    fn: (board) => board.filter((r) => r.kind === 'log').map((r) => ({at: r.at, entry: r.entry})).sort((a, b) => (a.at < b.at ? 1 : -1))
+  });
+  dash.calc('summary', {
+    title: 'Headline figures', description: 'Readiness is the mean KPI score; efficacy is the score of the KPI flagged efficacy; gap is mean target minus readiness.', inputs: ['board'],
+    fn: (board) => {
+      const k = board.filter((r) => r.kind === 'kpi');
+      const w = board.filter((r) => r.kind === 'work');
+      const logs = board.filter((r) => r.kind === 'log').map((r) => r.at).sort();
+      const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN);
+      const readiness = Math.round(mean(k.map((r) => num(r.score))));
+      const target = Math.round(mean(k.map((r) => num(r.target))));
+      const eff = k.find((r) => r.efficacy === true) || k.find((r) => r.name === 'Proven effect');
+      const weak = k.slice().sort((a, b) => (num(a.score) - num(a.target)) - (num(b.score) - num(b.target)))[0];
+      return [{
+        readiness, efficacy: eff ? num(eff.score) : NaN, gap: target - readiness,
+        weakest: weak ? weak.name : '', done: w.filter((r) => r.status === 'done').length, total: w.length,
+        last: logs.length ? logs[logs.length - 1] : ''
+      }];
+    }
+  });
+
+  const fmtTime = d3.utcFormat('%d %b %H:%M');
+  const summaryDraw = (field, fmt) => (el) => {
+    const s = dash.data('summary');
+    if (s.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (s.status !== 'ok' || !s.data || !s.data.length) { el.textContent = s.status === 'error' ? 'failed' : '—'; return; }
+    const v = s.data[0][field];
+    el.textContent = fmt ? fmt(v) : String(v);
+  };
+  dash.draw('readiness', summaryDraw('readiness'));
+  dash.draw('efficacy', summaryDraw('efficacy'));
+  dash.draw('gap', summaryDraw('gap'));
+  dash.draw('weakest', summaryDraw('weakest'));
+  dash.draw('done', summaryDraw('done'));
+  dash.draw('total', summaryDraw('total'));
+  dash.draw('last', summaryDraw('last', (v) => (v ? fmtTime(new Date(v)) : '—')));
+
+  const tone = (score, target) => (score >= target ? 'var(--color-ok)' : score >= target * 0.6 ? 'var(--color-warn)' : 'var(--color-bad)');
+
+  dash.draw('kpi-rows', (tb) => {
+    const k = dash.data('kpis');
+    if (k.status !== 'ok') { tb.replaceChildren(); if (k.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.textContent = 'The KPI scores failed to load.'; } return; }
+    tb.replaceChildren();
+    k.data.forEach((r) => {
+      const tr = tb.insertRow();
+      tr.insertCell().textContent = r.name;
+      const sc = tr.insertCell(); sc.className = 'num';
+      sc.append(document.createTextNode(String(r.score)));
+      const bar = document.createElement('span'); bar.className = 'pb-bar';
+      const fill = document.createElement('i'); fill.style.width = Math.max(0, Math.min(100, r.score)) + '%'; fill.style.background = tone(r.score, r.target);
+      bar.append(fill); sc.append(bar);
+      const tg = tr.insertCell(); tg.className = 'num'; tg.textContent = String(r.target);
+      const nt = tr.insertCell(); nt.className = 'note'; nt.textContent = r.note;
+    });
+  });
+
+  dash.draw('work-rows', (tb) => {
+    const w = dash.data('work');
+    if (w.status !== 'ok') { tb.replaceChildren(); if (w.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.textContent = 'The workstreams failed to load.'; } return; }
+    tb.replaceChildren();
+    const order = {doing: 0, todo: 1, done: 2};
+    w.data.slice().sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3)).forEach((r) => {
+      const tr = tb.insertRow();
+      tr.insertCell().textContent = r.name;
+      const st = tr.insertCell(); const pill = document.createElement('span');
+      pill.className = 'pb-pill ' + (['done', 'doing', 'todo'].includes(r.status) ? r.status : 'todo');
+      pill.textContent = r.status === 'doing' ? 'in progress' : r.status === 'done' ? 'done' : 'to do';
+      st.append(pill);
+      const pr = tr.insertCell(); pr.className = 'num'; pr.textContent = r.progress + '%';
+      const nx = tr.insertCell(); nx.className = 'note'; nx.textContent = r.next;
+    });
+  });
+
+  dash.draw('log', (ul) => {
+    const l = dash.data('log');
+    if (l.status !== 'ok') { ul.replaceChildren(); if (l.status === 'error') { const li = document.createElement('li'); li.textContent = 'The log failed to load.'; ul.append(li); } return; }
+    ul.replaceChildren();
+    l.data.forEach((r) => {
+      const li = document.createElement('li');
+      const t = document.createElement('time'); t.textContent = r.at ? fmtTime(new Date(r.at)) : '';
+      const p = document.createElement('span'); p.textContent = r.entry;
+      li.append(t, p); ul.append(li);
+    });
+  });
+
+  dash.draw('rubric', (dl) => {
+    const k = dash.data('kpis');
+    dl.replaceChildren();
+    if (k.status !== 'ok') return;
+    k.data.forEach((r) => {
+      const dt = document.createElement('dt'); dt.textContent = r.name;
+      const dd = document.createElement('dd'); dd.textContent = r.rubric || 'No rubric written yet.';
+      dl.append(dt, dd);
+    });
+  });
+
+  dash.draw('radar', (el) => {
+    const k = dash.data('kpis');
+    if (k.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (k.status !== 'ok' || !k.data.length) { el.textContent = k.status === 'error' ? 'The KPI scores failed to load.' : '—'; return; }
+    el.replaceChildren();
+    const rows = k.data;
+    const W = Math.max(260, Math.min(el.clientWidth || 360, 560));
+    const H = Math.round(W * 0.9);
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 40;
+    const n = rows.length;
+    const ang = (i) => (Math.PI * 2 * i) / n - Math.PI / 2;
+    const pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / 100, cy + Math.sin(ang(i)) * R * v / 100];
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%').attr('role', 'img')
+      .attr('aria-label', 'KPI scores: ' + rows.map((r) => `${r.name} ${r.score} of target ${r.target}`).join(', '));
+    [25, 50, 75, 100].forEach((v) => {
+      svg.append('polygon').attr('points', rows.map((_, i) => pt(i, v).join(',')).join(' '))
+        .style('fill', 'none').style('stroke', 'var(--cds-chart-grid)');
+    });
+    rows.forEach((r, i) => {
+      const [x, y] = pt(i, 100);
+      svg.append('line').attr('x1', cx).attr('y1', cy).attr('x2', x).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+      const [lx, ly] = pt(i, 116);
+      const c = Math.cos(ang(i));
+      svg.append('text').attr('x', lx).attr('y', ly).attr('dy', '0.35em')
+        .attr('text-anchor', Math.abs(c) < 0.2 ? 'middle' : c > 0 ? 'start' : 'end').text(r.name);
+    });
+    svg.append('polygon').attr('points', rows.map((r, i) => pt(i, r.target).join(',')).join(' '))
+      .style('fill', 'none').style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3').style('stroke-width', 1.5);
+    const shape = svg.append('polygon').attr('points', rows.map((r, i) => pt(i, r.score).join(',')).join(' '))
+      .style('fill', dash.colors[0]).style('fill-opacity', 0.22).style('stroke', dash.colors[0]).style('stroke-width', 2);
+    const tip = document.createElement('div'); tip.className = 'pb-tip'; tip.hidden = true; el.append(tip);
+    rows.forEach((r, i) => {
+      const [x, y] = pt(i, r.score);
+      svg.append('circle').attr('cx', x).attr('cy', y).attr('r', 4.5).style('fill', dash.colors[0])
+        .style('stroke', 'var(--color-panel)').style('stroke-width', 1.5).style('cursor', 'pointer')
+        .on('pointerenter', () => {
+          tip.replaceChildren();
+          const b = document.createElement('b'); b.textContent = `${r.name}: ${r.score} / ${r.target}`;
+          const s = document.createElement('span'); s.textContent = r.note;
+          tip.append(b, s); tip.hidden = false;
+          const vb = svg.node().viewBox.baseVal; const scale = el.clientWidth / vb.width;
+          tip.style.left = Math.max(0, Math.min((x - vb.x) * scale + 10, el.clientWidth - 250)) + 'px';
+          tip.style.top = ((y - vb.y) * scale + 10) + 'px';
+        })
+        .on('pointerleave', () => { tip.hidden = true; });
+    });
+    // Fit the viewBox to everything drawn so long axis labels are never cut off.
+    try {
+      const bb = svg.node().getBBox();
+      if (bb.width > 0) { const p = 6; svg.attr('viewBox', `${bb.x - p} ${bb.y - p} ${bb.width + 2 * p} ${bb.height + 2 * p}`); }
+    } catch (e) { /* not laid out yet */ }
+    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches && !el.dataset.played) {
+      el.dataset.played = '1';
+      shape.style('transform-origin', `${cx}px ${cy}px`).style('transform', 'scale(0.6)').style('opacity', 0)
+        .transition().duration(600).ease(d3.easeCubicOut).style('transform', 'scale(1)').style('opacity', 1);
+    }
+  });
+</script>

@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"   # weekly: catches docs links that have gone stale
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Shellcheck
+        run: shellcheck starter-kit/install.sh starter-kit/package-skills.sh starter-kit/examples/*.sh eval/run.sh eval/fixture/check.sh tests/run.sh .githooks/pre-commit
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+      - name: Offline tests (installer, hooks, scripts, docs, citations)
+        run: tests/run.sh
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check external links in the docs
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress --max-concurrency 4 --accept 200,206,403,429
+            --exclude 'claude\.ai' --exclude 'x\.com' --exclude 'threads\.com'
+            README.md knowledge.md playbook.md surfaces.md starter-kit/README.md eval/README.md CONTRIBUTING.md
+          fail: true

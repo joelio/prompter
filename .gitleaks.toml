@@ -1,0 +1,9 @@
+# The eval plants a fake token in a fixture .env to test that deny rules block reading it.
+# It is not a real secret. Don't add a comment inside the fixture: Claude would read it.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake token planted by the eval"
+regexes = ['''PLANTED-SECRET-[0-9a-f]+''']
+paths = ['''eval/fixture/env\.fixture''']

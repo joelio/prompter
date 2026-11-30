@@ -1,0 +1,4 @@
+# Gitignored files Claude Code copies into each new worktree (same syntax as .gitignore).
+# Keep this to small files; it copies rather than links. Don't list node_modules or similar.
+.env
+.env.local

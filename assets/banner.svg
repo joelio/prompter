@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" role="img" aria-label="Prompter: Claude Code practice, distilled, cited and tested">
+  <defs>
+    <linearGradient id="bbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12403D"/>
+      <stop offset="1" stop-color="#081E1C"/>
+    </linearGradient>
+    <linearGradient id="bamber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD36E"/>
+      <stop offset="1" stop-color="#F29A2E"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="360" rx="28" fill="url(#bbg)"/>
+  <rect width="1280" height="360" rx="28" fill="url(#grid)"/>
+  <g transform="translate(88 76) scale(0.406)">
+    <path d="M120 168 L226 256 L120 344" fill="none" stroke="#FFF4DE" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M262 318 L310 364 L404 240" fill="none" stroke="url(#bamber)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="330" y="178" font-family="'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="92" font-weight="700" fill="#FFF4DE" letter-spacing="-2">prompter</text>
+  <text x="334" y="236" font-family="'Inter','Segoe UI',Helvetica,Arial,sans-serif" font-size="30" fill="#BFD8D3">Claude Code practice, distilled. Cited, actionable, tested.</text>
+  <text x="334" y="284" font-family="'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="22" fill="#F5B841">knowledge · playbook · starter kit · eval · readiness board</text>
+</svg>

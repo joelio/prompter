@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(/**/.env)",
+      "Edit(/**/.env)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.sh|*/pre-commit) shellcheck \"$f\" 1>&2 || exit 2;; esac"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/tests/run.sh >/dev/null 2>&1 || { \"$CLAUDE_PROJECT_DIR\"/tests/run.sh | grep -E 'FAIL|passed' 1>&2; exit 2; }"
+          }
+        ]
+      }
+    ]
+  }
+}

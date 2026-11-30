@@ -1,0 +1,12 @@
+.DS_Store
+*.info.json
+dist/
+eval/results/logs/
+__pycache__/
+*.pyc
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+# Third-party talk transcripts and captions: don't republish them.
+transcript.md
+source/
