@@ -28,6 +28,7 @@
 {"kind": "work", "name": "Citation coverage check", "status": "done", "progress": 100, "next": "Section-level source check in tests"},
 {"kind": "log", "at": "2026-11-30T12:35:58Z", "entry": "Citations enforced per section, CLAUDE.md example added, eval chart in README. Citations, actionability and presentation now meet target."},
 {"kind": "log", "at": "2026-11-30T12:45:10Z", "entry": "Section 4 rechecked, knowledge.md summaries added, long sentences split. Every KPI now meets its target; loop stopped."},
-{"kind": "work", "name": "Public-release review", "status": "doing", "progress": 85, "next": "Fixes committed; publish a clean public repo once approved"},
-{"kind": "log", "at": "2026-11-30T14:14:55Z", "entry": "Four independent reviews (accuracy, newcomer, release, surfaces). Transcript removed, licences added, claude.ai skill packaging fixed, hook bypasses closed, log times corrected to real commit times."}
+{"kind": "work", "name": "Public-release review", "status": "done", "progress": 100, "next": "Published as public joelio/prompter from one clean commit; private archive kept"},
+{"kind": "log", "at": "2026-11-30T14:14:55Z", "entry": "Four independent reviews (accuracy, newcomer, release, surfaces). Transcript removed, licences added, claude.ai skill packaging fixed, hook bypasses closed, log times corrected to real commit times."},
+{"kind": "log", "at": "2026-11-30T14:19:38Z", "entry": "Published: public joelio/prompter (one clean commit, MIT + CC BY 4.0, secret scanning on). Old history kept private as prompter-archive."}
 ]

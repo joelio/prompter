@@ -1,6 +1,6 @@
 # Readiness board
 
-**Readiness 92/100** (target 89). Weakest: **Accuracy**. Workstreams done: **13/14**. Last check-in: 2026-11-30T14:14:55Z.
+**Readiness 92/100** (target 89). Weakest: **Accuracy**. Workstreams done: **14/14**. Last check-in: 2026-11-30T14:19:38Z.
 
 | KPI | Score | | Target | Evidence |
 |---|---:|---|---:|---|
@@ -15,7 +15,6 @@
 
 | Workstream | Status | Progress | Next step |
 |---|---|---:|---|
-| Public-release review | doing | 85% | Fixes committed; publish a clean public repo once approved |
 | Research refresh | done | 100% | Studies and eval findings in knowledge.md 3.9 |
 | Upstream integration | done | 100% | Kit, playbook and knowledge.md defer to official plugins |
 | Eval proof | done | 100% | 64 runs, 2 models, results and caveats published |
@@ -29,9 +28,11 @@
 | Accuracy recheck | done | 100% | Sections 1-4 checked against 30 Nov docs |
 | Clarity pass | done | 100% | knowledge.md and playbook summaries; long sentences split |
 | Citation coverage check | done | 100% | Section-level source check in tests |
+| Public-release review | done | 100% | Published as public joelio/prompter from one clean commit; private archive kept |
 
 ## Log
 
+- `2026-11-30T14:19:38Z` Published: public joelio/prompter (one clean commit, MIT + CC BY 4.0, secret scanning on). Old history kept private as prompter-archive.
 - `2026-11-30T14:14:55Z` Four independent reviews (accuracy, newcomer, release, surfaces). Transcript removed, licences added, claude.ai skill packaging fixed, hook bypasses closed, log times corrected to real commit times.
 - `2026-11-30T12:45:10Z` Section 4 rechecked, knowledge.md summaries added, long sentences split. Every KPI now meets its target; loop stopped.
 - `2026-11-30T12:35:58Z` Citations enforced per section, CLAUDE.md example added, eval chart in README. Citations, actionability and presentation now meet target.
