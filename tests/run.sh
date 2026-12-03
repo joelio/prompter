@@ -78,6 +78,28 @@ refute "rejects a score over 100" python3 "$B" "$T/badboard.json"
 echo '[{"kind":"kpi","name":"X","score":50,"target":90}]' > "$T/nonote.json"
 refute "rejects a KPI with no evidence note" python3 "$B" "$T/nonote.json"
 
+echo "boards.py (local boards, no Claude calls)"
+BP="$KIT/boards/boards.py"; export BOARDS_HOME="$T/boards"
+mkdir -p "$T/proj/sub"; echo one > "$T/proj/data.txt"
+# The status command counts its own runs, so the tests can see when it was skipped.
+printf 'import json,pathlib\np=pathlib.Path("runs"); n=int(p.read_text()) if p.exists() else 0; p.write_text(str(n+1))\nprint(json.dumps({"kpis":[{"name":"<b>x</b>","value":n+1}]}))\n' > "$T/proj/status.py"
+check "add registers a project" python3 "$BP" add "Demo" "$T/proj" --status "python3 status.py" --watch data.txt
+check "boards folder is private" python3 -c "import os,sys; sys.exit(os.stat('$T/boards').st_mode & 0o077)"
+check "log finds the project from a subfolder" bash -c "cd '$T/proj/sub' && python3 '$BP' log 'Shipped <i>it</i>'"
+refute "log outside any project is refused" bash -c "cd '$T' && python3 '$BP' log 'nowhere'"
+check "refresh runs" python3 "$BP" refresh
+check "page shows the project" grep -q "Demo" "$T/boards/index.html"
+refute "page escapes HTML from data and logs" grep -qE '<b>x</b>|<i>it</i>' "$T/boards/index.html"
+python3 "$BP" refresh >/dev/null 2>&1
+check "unchanged project is skipped" test "$(cat "$T/proj/runs")" -eq 1
+echo two-two > "$T/proj/data.txt"; python3 "$BP" refresh >/dev/null 2>&1
+check "changed project is refreshed" test "$(cat "$T/proj/runs")" -eq 2
+echo 'raise SystemExit("boom")' > "$T/proj/status.py"; python3 "$BP" refresh --force >/dev/null 2>&1
+check "a failing status command is shown" grep -q "boom" "$T/boards/index.html"
+check "and the last good status is kept" grep -q "&lt;b&gt;x&lt;/b&gt;" "$T/boards/index.html"
+check "schedule --dry-run prints a valid plist" bash -c "python3 '$BP' schedule --dry-run | python3 -c 'import plistlib,sys; assert plistlib.loads(sys.stdin.buffer.read())[\"StartInterval\"] == 1800'"
+unset BOARDS_HOME
+
 echo "package-skills.sh (claude.ai ZIPs)"
 check "packages spec and kpi-board" "$KIT/package-skills.sh" "$T/zips"
 check "ZIP has the skill folder at its root" bash -c "unzip -Z1 '$T/zips/kpi-board.zip' | grep -qx 'kpi-board/SKILL.md'"
