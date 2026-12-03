@@ -129,6 +129,9 @@ python3 "$BP" add "Gone" "$T/gone" --status "echo moved-project" >/dev/null 2>&1
 check "a missing folder keeps the last good result" grep -q "moved-project" "$PAGE"
 git init -q "$T/wtb"; git -C "$T/wtb" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x; git -C "$T/wtb" worktree add -q "$T/wtb-wt" 2>/dev/null
 refute "log isn't fooled by an inherited GIT_DIR" bash -c "cd '$T/wtb-wt' && GIT_DIR='$T/repo/.git' python3 '$BP' log wrong"
+# shellcheck disable=SC2016  # $GIT_DIR is expanded by the status command, on purpose
+python3 "$BP" add "Env" "$T/other" --status 'echo "gitdir=[$GIT_DIR]"' >/dev/null 2>&1; GIT_DIR=/nowhere python3 "$BP" refresh >/dev/null 2>&1
+check "status commands don't inherit GIT_DIR" grep -qF 'gitdir=[]' "$PAGE"
 check "schedule runs a copy in the boards folder, with absolute paths" bash -c "cd '$T' && BOARDS_HOME=boards python3 '$BP' schedule --dry-run | python3 -c '
 import plistlib, sys
 d = plistlib.loads(sys.stdin.buffer.read())
