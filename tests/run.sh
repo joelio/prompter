@@ -122,6 +122,13 @@ check "log works from a sibling git worktree" bash -c "cd '$T/repo-wt' && python
 cp "$T/boards/projects.json" "$T/pj"; echo '[{' > "$T/boards/projects.json"
 refute "a typo in projects.json stops add" python3 "$BP" add "X" "$T/other"
 check "and leaves the file alone" grep -qx '\[{' "$T/boards/projects.json"; cp "$T/pj" "$T/boards/projects.json"
+mkdir -p "$T/gone/.claude/board"; echo '[{"kind":"old-board"}]' > "$T/gone/.claude/board/board.json"
+python3 "$BP" add "Gone" "$T/gone" >/dev/null 2>&1; python3 "$BP" refresh >/dev/null 2>&1; echo '[{' > "$T/gone/.claude/board/board.json"; python3 "$BP" refresh >/dev/null 2>&1
+check "a damaged board.json is reported, and the old board kept" bash -c "grep -q 'old-board' '$PAGE' && grep -q 'board.json' '$PAGE'"
+python3 "$BP" add "Gone" "$T/gone" --status "echo moved-project" >/dev/null 2>&1; python3 "$BP" refresh >/dev/null 2>&1; rm -rf "$T/gone"; python3 "$BP" refresh >/dev/null 2>&1
+check "a missing folder keeps the last good result" grep -q "moved-project" "$PAGE"
+git init -q "$T/wtb"; git -C "$T/wtb" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x; git -C "$T/wtb" worktree add -q "$T/wtb-wt" 2>/dev/null
+refute "log isn't fooled by an inherited GIT_DIR" bash -c "cd '$T/wtb-wt' && GIT_DIR='$T/repo/.git' python3 '$BP' log wrong"
 check "schedule runs a copy in the boards folder, with absolute paths" bash -c "cd '$T' && BOARDS_HOME=boards python3 '$BP' schedule --dry-run | python3 -c '
 import plistlib, sys
 d = plistlib.loads(sys.stdin.buffer.read())

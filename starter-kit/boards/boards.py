@@ -10,7 +10,7 @@
 Everything lives in ~/.claude/boards (or $BOARDS_HOME), readable only by you: projects.json, logs/, status/ and index.html.
 --status is a shell command run in the project folder; JSON output becomes tables, anything else is shown as text. Without it,
 .claude/board/board.json is shown if there is one. Commands come only from projects.json, never from a project's own files."""
-import argparse, contextlib, datetime, fcntl, html, json, os, plistlib, re, shutil, signal, subprocess, sys, tempfile
+import argparse, contextlib, datetime, fcntl, html, json, os, plistlib, re, shlex, shutil, signal, subprocess, sys, tempfile
 from pathlib import Path
 
 HOME = Path(os.environ.get("BOARDS_HOME") or Path.home() / ".claude" / "boards").expanduser().absolute()
@@ -84,7 +84,8 @@ def find(name=None):
         hits = holding(Path.cwd().resolve())
         if not hits:
             with contextlib.suppress(OSError):
-                r = subprocess.run(["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True)
+                r = subprocess.run(["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True,
+                                   env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})     # a hook's GIT_DIR may be another repo's
                 hits = holding((Path.cwd() / r.stdout.strip()).resolve().parent) if r.returncode == 0 else []
     if not hits:
         sys.exit("No registered project here. Use --project NAME, or register this one: boards.py add NAME PATH")
@@ -126,7 +127,10 @@ def cmd_log(a):
 def run(cmd, cwd):
     """(text, error). A command that takes too long is stopped with every process it started."""
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        proc = subprocess.Popen(cmd, shell=True, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=err, start_new_session=True)
+        try:
+            proc = subprocess.Popen(cmd, shell=True, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=err, start_new_session=True)
+        except OSError as e:
+            return None, str(e)
         try:
             code = proc.wait(TIMEOUT)
         except subprocess.TimeoutExpired:
@@ -147,7 +151,13 @@ def run(cmd, cwd):
 def status(p):
     """(output, error). Output is parsed JSON if it is JSON, else text."""
     if not p.get("status"):
-        return read_json(Path(p["path"]) / ".claude" / "board" / "board.json", None), None
+        board = Path(p["path"]) / ".claude" / "board" / "board.json"
+        try:
+            return json.loads(board.read_text(encoding="utf-8")), None
+        except FileNotFoundError:
+            return None, None if Path(p["path"]).is_dir() else f"{p['path']} is missing"
+        except (OSError, ValueError) as e:
+            return None, f"board.json can't be read: {e}"
     text, err = run(p["status"], p["path"])
     try:
         return (None if err else json.loads(text)), err
@@ -237,7 +247,7 @@ def cmd_schedule(a):
         sys.stdout.buffer.write(job)
         return
     if sys.platform != "darwin":
-        sys.exit(f"Not macOS. Copy boards.py somewhere that stays put, then use cron: */{a.minutes} * * * * {sys.executable} /path/to/boards.py refresh")
+        sys.exit(f"Not macOS. Copy boards.py somewhere that stays put, then use cron: */{a.minutes} * * * * BOARDS_HOME={shlex.quote(str(HOME))} {sys.executable} /path/to/boards.py refresh")
     subprocess.run(["launchctl", "bootout", f"{domain}/{LABEL}"], capture_output=True)
     if a.remove:
         plist.unlink(missing_ok=True)
