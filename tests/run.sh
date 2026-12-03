@@ -1,6 +1,9 @@
 #!/bin/bash
 # Offline tests for the starter kit. No Claude calls, no network. Run: tests/run.sh
 set -uo pipefail
+# In a git hook, GIT_DIR and friends point at this repo, so a test's own git commands would change it. Forget them.
+# shellcheck disable=SC2046  # one variable name per word, on purpose
+unset $(git rev-parse --local-env-vars)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KIT="$ROOT/starter-kit"
@@ -79,25 +82,50 @@ echo '[{"kind":"kpi","name":"X","score":50,"target":90}]' > "$T/nonote.json"
 refute "rejects a KPI with no evidence note" python3 "$B" "$T/nonote.json"
 
 echo "boards.py (local boards, no Claude calls)"
-BP="$KIT/boards/boards.py"; export BOARDS_HOME="$T/boards"
-mkdir -p "$T/proj/sub"; echo one > "$T/proj/data.txt"
-# The status command counts its own runs, so the tests can see when it was skipped.
-printf 'import json,pathlib\np=pathlib.Path("runs"); n=int(p.read_text()) if p.exists() else 0; p.write_text(str(n+1))\nprint(json.dumps({"kpis":[{"name":"<b>x</b>","value":n+1}]}))\n' > "$T/proj/status.py"
-check "add registers a project" python3 "$BP" add "Demo" "$T/proj" --status "python3 status.py" --watch data.txt
-check "boards folder is private" python3 -c "import os,sys; sys.exit(os.stat('$T/boards').st_mode & 0o077)"
-check "log finds the project from a subfolder" bash -c "cd '$T/proj/sub' && python3 '$BP' log 'Shipped <i>it</i>'"
+BP="$KIT/boards/boards.py"; export BOARDS_HOME="$T/boards"; PAGE="$T/boards/index.html"
+mkdir -p "$T/proj/sub" "$T/other"
+printf 'import json\nprint(json.dumps({"<b>k</b>":[{"<b>col</b>":"<b>x</b>"}],"t":"<b>y</b>"}))\n' > "$T/proj/status.py"
+check "add registers a project" python3 "$BP" add "Demo <b>n</b>" "$T/proj" --status "python3 status.py"
+refute "add refuses a missing folder" python3 "$BP" add "Nope" "$T/nope"
+refute "add refuses a clashing name" python3 "$BP" add "demo b n b" "$T/other"
+check "log finds the project from a subfolder" bash -c "cd '$T/proj/sub' && python3 '$BP' log 'Shipped <b>it</b>'"
 refute "log outside any project is refused" bash -c "cd '$T' && python3 '$BP' log 'nowhere'"
 check "refresh runs" python3 "$BP" refresh
-check "page shows the project" grep -q "Demo" "$T/boards/index.html"
-refute "page escapes HTML from data and logs" grep -qE '<b>x</b>|<i>it</i>' "$T/boards/index.html"
-python3 "$BP" refresh >/dev/null 2>&1
-check "unchanged project is skipped" test "$(cat "$T/proj/runs")" -eq 1
-echo two-two > "$T/proj/data.txt"; python3 "$BP" refresh >/dev/null 2>&1
-check "changed project is refreshed" test "$(cat "$T/proj/runs")" -eq 2
-echo 'raise SystemExit("boom")' > "$T/proj/status.py"; python3 "$BP" refresh --force >/dev/null 2>&1
-check "a failing status command is shown" grep -q "boom" "$T/boards/index.html"
-check "and the last good status is kept" grep -q "&lt;b&gt;x&lt;/b&gt;" "$T/boards/index.html"
-check "schedule --dry-run prints a valid plist" bash -c "python3 '$BP' schedule --dry-run | python3 -c 'import plistlib,sys; assert plistlib.loads(sys.stdin.buffer.read())[\"StartInterval\"] == 1800'"
+check "page shows the project, its data and its log" bash -c "grep -q 'Demo' '$PAGE' && grep -q 'b&gt;x' '$PAGE' && grep -q 'b&gt;it' '$PAGE'"
+check "boards folder and page are private" python3 -c "import os,sys; sys.exit(any(os.stat(p).st_mode & 0o077 for p in ('$T/boards','$PAGE','$T/boards/projects.json')))"
+echo 'raise SystemExit("<b>boom</b>")' > "$T/proj/status.py"; python3 "$BP" refresh >/dev/null 2>&1
+check "a failing status command is shown, with the last good result" bash -c "grep -q 'boom' '$PAGE' && grep -q 'b&gt;x' '$PAGE'"
+refute "nothing in the page is unescaped" grep -qE '<b>(x|y|k|n|col|it|boom)</b>' "$PAGE"
+python3 "$BP" add "Good" "$T/other" --status "echo still-here" >/dev/null 2>&1
+for bad in 'import sys; sys.stdout.buffer.write(b"\xff\xfe ok-bytes")' 'print(chr(34)+chr(92)+"ud800"+chr(34))'; do
+  echo "$bad" > "$T/proj/status.py"; rm -f "$PAGE"; python3 "$BP" refresh >/dev/null 2>&1
+  check "odd output doesn't stop the page: ${bad:0:22}" grep -q still-here "$PAGE"
+done
+printf '{"at":"x","kind":"y","what":"\\ud800"}\n[1]\nnot json\n' >> "$T/boards/logs/good.jsonl"; rm -f "$PAGE"; python3 "$BP" refresh >/dev/null 2>&1
+check "odd log lines don't stop the page" grep -q still-here "$PAGE"
+echo '{"what": "x", "bad": ' > "$T/boards/status/good.json"; rm -f "$PAGE"; python3 "$BP" refresh >/dev/null 2>&1
+check "a damaged status file doesn't stop the page" grep -q still-here "$PAGE"
+check "no temporary files are left behind" test -z "$(find "$T/boards" -name '*.tmp')"
+python3 "$BP" add "Slow" "$T/proj/sub" --status "sleep 4 & sleep 4; echo x" >/dev/null 2>&1
+python3 "$BP" refresh >/dev/null 2>&1 & sleep 1
+s0=$(date +%s); python3 "$BP" log "while refreshing" --project Good >/dev/null 2>&1
+check "log doesn't wait for a status command" test $(( $(date +%s) - s0 )) -lt 2
+wait
+BOARDS_TIMEOUT=1 python3 "$BP" refresh >/dev/null 2>&1
+check "a slow status command is stopped and reported" grep -q 'longer than 1 second' "$PAGE"
+refute "and its child processes are stopped too" pgrep -f "sleep 4"
+check "the deepest project wins" bash -c "cd '$T/proj/sub' && python3 '$BP' log deep | grep -q Slow"
+check "remove works" bash -c "python3 '$BP' remove Slow && ! python3 '$BP' list | grep -q Slow"
+git init -q "$T/repo"; git -C "$T/repo" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x; git -C "$T/repo" worktree add -q "$T/repo-wt" 2>/dev/null
+python3 "$BP" add "Repo" "$T/repo" >/dev/null 2>&1
+check "log works from a sibling git worktree" bash -c "cd '$T/repo-wt' && python3 '$BP' log hi | grep -q Repo"
+cp "$T/boards/projects.json" "$T/pj"; echo '[{' > "$T/boards/projects.json"
+refute "a typo in projects.json stops add" python3 "$BP" add "X" "$T/other"
+check "and leaves the file alone" grep -qx '\[{' "$T/boards/projects.json"; cp "$T/pj" "$T/boards/projects.json"
+check "schedule runs a copy in the boards folder, with absolute paths" bash -c "cd '$T' && BOARDS_HOME=boards python3 '$BP' schedule --dry-run | python3 -c '
+import plistlib, sys
+d = plistlib.loads(sys.stdin.buffer.read())
+sys.exit(not (d[\"StartInterval\"] == 1800 and d[\"ProgramArguments\"][1].endswith(\"/boards/boards.py\") and d[\"ProgramArguments\"][1].startswith(\"/\") and \"starter-kit\" not in d[\"ProgramArguments\"][1] and d[\"EnvironmentVariables\"][\"BOARDS_HOME\"].startswith(\"/\")))'"
 unset BOARDS_HOME
 
 echo "package-skills.sh (claude.ai ZIPs)"
