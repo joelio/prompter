@@ -247,7 +247,9 @@ Signs it's time to add something [D3]:
 For work that runs over several sessions, keep a readiness board with `/kpi-board` (in the starter kit):
 
 1. `/kpi-board setup`: agree the goal and 5–8 KPIs with Claude. Each gets a one-line rubric, a target and a starting score with its evidence. Mark one as the efficacy KPI, the one that measures real effect.
-2. `/loop 10m /kpi-board refresh` ([scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks)): every 10 minutes Claude re-scores from evidence, updates the workstreams, adds a log line and republishes. When you're signed in to claude.ai the board is a live artifact with a radar chart; otherwise it's `.claude/board/BOARD.md`.
+2. `/kpi-board refresh` after real progress: Claude re-scores from evidence, updates the workstreams, adds a log line and republishes. When you're signed in to claude.ai the board is a live artifact with a radar chart; otherwise it's `.claude/board/BOARD.md`. `/loop 10m /kpi-board refresh` ([scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks)) does this on a timer, but every run wakes Claude in the same conversation and uses tokens even when nothing has changed, so keep it for short stretches in a short session.
 3. Read the three-line update. A score moves only when its evidence does, and drops are reported.
+
+For updates on a timer with no tokens, use [`starter-kit/boards/`](starter-kit/boards/README.md): a plain script builds one local page for every project on your machine. It shows each project's latest board or status; it doesn't re-score KPIs. It needs a terminal on macOS or Linux, and works alongside the CLI, desktop app and IDEs. It doesn't apply to the web or claude.ai chat.
 
 This repo keeps its own board this way: `board/board.json`.

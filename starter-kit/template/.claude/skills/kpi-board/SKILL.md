@@ -23,7 +23,7 @@ Request: $ARGUMENTS
 4. Run `board.py`, then republish.
 5. Tell the user in three lines or fewer: readiness now (and the change), the weakest KPI, what you're doing next.
 
-For check-ins on a timer, the user can run `/loop 10m /kpi-board refresh` in a Claude Code session.
+Check in at real milestones, not on a timer: `/loop 10m /kpi-board refresh` works, but each run uses tokens even when nothing has changed. If the machine has a `boards.py` (prompter's `starter-kit/boards`), log each milestone with `boards.py log "what happened"`, and let its timer keep the local page fresh.
 
 ## Publishing
 - **As a claude.ai artifact.** This needs the Artifact tool. That means the CLI or the desktop app, signed in to claude.ai on a paid plan, using Anthropic's API, and with the "Data" (dashboard) artifact type available. On Team and Enterprise plans an Owner may need to turn artifacts on. The first time, create the artifact from the Data type. Write `page.html` from this folder as the page, with its `<h1>` set to the project's name. Upload `board.json` as an asset and make it one file dataset with the id `board`. Save the artifact URL in `board.json` as a row `{"kind":"meta","url":...}`. On each refresh, upload the new `board.json` and point the `board` dataset at it. Don't create a second artifact. `page.html` only works inside the Data type; it isn't a standalone page.

@@ -74,7 +74,8 @@ The habits and their sources are in [`knowledge.md` §1](knowledge.md#1-what-has
 
 | Need | Where it runs |
 |---|---|
-| A check-in every few minutes while you work | `/loop 10m /kpi-board refresh` in a Claude Code session ([scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks)) |
+| A check-in every few minutes while you work | `/loop 10m /kpi-board refresh` in a Claude Code session ([scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks)). Each run uses tokens, so keep it short |
+| A status page on a timer, with no tokens | [`boards.py`](starter-kit/boards/README.md) in a terminal on macOS or Linux |
 | A recurring job on your machine | Desktop scheduled tasks ([docs](https://code.claude.com/docs/en/desktop-scheduled-tasks)) |
 | A recurring job in the cloud, with your computer off | `/schedule` creates a cloud scheduled task, in research preview; presets start at hourly ([docs](https://code.claude.com/docs/en/routines)) |
 | The board as a live page | Needs the Artifact tool: the CLI or desktop app, signed in to claude.ai on a paid plan, on Anthropic's API, with artifacts turned on for your organisation ([artifacts](https://code.claude.com/docs/en/artifacts#availability)). Otherwise the board is `.claude/board/BOARD.md` |

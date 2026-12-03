@@ -26,6 +26,10 @@ Using the desktop app, an IDE or Claude Code on the web? The kit works there too
 
 If the project already has an `AGENTS.md` and no `CLAUDE.md`, the installed `CLAUDE.md` starts with `@AGENTS.md`. Without that line, adding a CLAUDE.md would stop Claude reading AGENTS.md [D2].
 
+## One page for every project (`boards/`)
+
+`boards.py` isn't copied into projects. It runs once per machine and keeps a local status page for all of them without waking Claude, because a timer in a long conversation uses tokens each time [D1]. See [`boards/README.md`](boards/README.md).
+
 ## Optional extras (`examples/`): merge by hand
 
 These depend on your stack, so they aren't installed automatically.

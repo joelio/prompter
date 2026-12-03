@@ -102,6 +102,7 @@ In short, the deny rule blocked the `.env` read in 8 of 8 runs. A 9-line CLAUDE.
 | [`surfaces.md`](surfaces.md) | Using it from the terminal, desktop app, IDE, web or claude.ai chat |
 | [`knowledge.md`](knowledge.md) | The cited knowledge base: what's still true from 2025, what changed, current principles, the research, and Anthropic's official plugins |
 | [`starter-kit/`](starter-kit/) | `install.sh` and templates: CLAUDE.md, deny rules for secrets, a read-only reviewer agent, and the skills `/spec`, `/lesson`, `/commit-push-pr`, `/techdebt` and `/kpi-board`. Optional hooks are in `examples/` |
+| [`starter-kit/boards/`](starter-kit/boards/README.md) | `boards.py`: one local status page for all your projects, refreshed by a plain script that uses no tokens |
 | [`eval/`](eval/) | The with-and-without A/B test and its results |
 | [`tests/`](tests/) | Offline tests for the installer, hooks and scripts, run by CI |
 | [`board/`](board/) | An example of `/kpi-board` output: this project's readiness board, self-assessed by Claude against the rubric in `board.json` |
