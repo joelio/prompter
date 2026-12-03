@@ -12,7 +12,7 @@ boards.py schedule                         # macOS: refresh every 30 minutes; --
 ```
 
 - **Status command:** any shell command run in the project folder. JSON becomes tables and anything else is shown as text. Without one, the page shows `.claude/board/board.json` if there is one.
-- **Failures:** the page shows the error with the last good result, and one broken project doesn't stop the others. A status command is stopped after 5 minutes, with anything it started. Make yours exit with an error when it can't get its data: zeros look like a good result.
+- **Failures:** the page shows the error with the last good result, and one broken project doesn't stop the others. A status command is stopped after 5 minutes, with its child processes (unless one has moved itself to its own session). Make yours exit with an error when it can't get its data: zeros look like a good result.
 - **The timer** runs a copy of the script in the boards folder, so changing branch can't alter it. Run `schedule` again after an update. It doesn't run while the Mac is asleep, and the page warns you when it's more than two hours old.
 - **Git worktrees:** `log` in a worktree goes to its main checkout's project.
 - **Private:** the project list, logs and page live in `~/.claude/boards` (or `$BOARDS_HOME`), readable only by you. Keep them out of any public repo.

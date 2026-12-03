@@ -71,6 +71,11 @@ def lock():
         yield
 
 
+def clean_env():
+    """Our environment without git's variables: in a git hook, GIT_DIR may point at another repo."""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 def holding(folder):
     """Registered projects whose folder holds this one, deepest first."""
     return sorted((p for p in projects() if folder.is_relative_to(p["path"])), key=lambda p: -len(p["path"]))
@@ -85,7 +90,7 @@ def find(name=None):
         if not hits:
             with contextlib.suppress(OSError):
                 r = subprocess.run(["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True,
-                                   env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})     # a hook's GIT_DIR may be another repo's
+                                   env=clean_env())
                 hits = holding((Path.cwd() / r.stdout.strip()).resolve().parent) if r.returncode == 0 else []
     if not hits:
         sys.exit("No registered project here. Use --project NAME, or register this one: boards.py add NAME PATH")
@@ -128,7 +133,7 @@ def run(cmd, cwd):
     """(text, error). A command that takes too long is stopped with every process it started."""
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
-            proc = subprocess.Popen(cmd, shell=True, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=err, start_new_session=True)
+            proc = subprocess.Popen(cmd, shell=True, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=err, start_new_session=True, env=clean_env())
         except OSError as e:
             return None, str(e)
         try:
